@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZenFlow - Voice-Guided Zen PWA Timer</title>
+  <meta name="description" content="A voice-assisted, accessibility-first Progressive Web App timer designed for floor-based yoga, stretching, and dynamic recovery routines.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#090d16">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Calming Animated Fluid Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="fluid-orb orb-1"></div>
+    <div class="fluid-orb orb-2"></div>
+    <div class="fluid-orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="40" height="40">
+          <g transform="translate(0, 0)">
+            <circle cx="256" cy="256" r="230" fill="none" stroke="url(#logoLotusGrad)" stroke-width="12" opacity="0.4" />
+            <linearGradient id="logoLotusGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+            <!-- Meditating Lotus -->
+            <path d="M 256,150 C 220,180 200,230 256,280 C 312,230 292,180 256,150 Z" fill="url(#logoLotusGrad)" />
+            <path d="M 245,180 C 185,190 175,250 235,270" fill="none" stroke="url(#logoLotusGrad)" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+            <path d="M 267,180 C 327,190 337,250 277,270" fill="none" stroke="url(#logoLotusGrad)" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+            <circle cx="256" cy="120" r="14" fill="url(#logoLotusGrad)" />
+          </g>
+        </svg>
+        <div class="logo-text">
+          <h1>ZenFlow</h1>
+          <p>Voice-Guided Interval Flow</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Microphone Status Indicator Widget -->
+        <div id="micStatusIndicator" class="mic-status-widget mic-disabled" title="Voice Commands microphone status">
+          <span class="mic-pulse-ring"></span>
+          <span class="mic-icon-container">
+            <svg class="mic-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </span>
+          <span id="micStatusText" class="mic-status-text">Mic Off</span>
+        </div>
+        
+        <!-- Offline Install PWA button -->
+        <button id="pwaInstallBtn" class="btn btn-icon btn-glass" style="display: none;" aria-label="Install App for Offline Use">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Install Offline
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <div class="dashboard-grid">
+        
+        <!-- Column Left: Builder and Presets -->
+        <div class="dash-column dash-left">
+          
+          <!-- Library Section -->
+          <section class="glass-panel" aria-labelledby="headingPresets">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <svg class="title-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <h2 id="headingPresets">Accessible Presets</h2>
+              </div>
+              <span class="badge badge-purple">Community-Focused</span>
+            </div>
+            <p class="section-desc">Tailored, gentle routines targeting specific accessibility needs. Tap to load instantly.</p>
+            
+            <div class="presets-carousel" id="presetsCarousel">
+              <!-- Dynamically populated presets -->
+            </div>
+          </section>
+
+          <!-- Custom Interval Builder -->
+          <section class="glass-panel" aria-labelledby="headingBuilder">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <svg class="title-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <h2 id="headingBuilder">Add Custom Interval</h2>
+              </div>
+            </div>
+            
+            <form id="addIntervalForm" class="interval-builder-form">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label for="intervalName">Pose or Block Name</label>
+                  <input type="text" id="intervalName" placeholder="e.g. Child's Pose, Warrior I, Deep Rest" required>
+                </div>
+                <div class="form-group flex-1">
+                  <label for="intervalType">Block Type</label>
+                  <div class="segmented-control">
+                    <input type="radio" name="intervalType" id="typeActive" value="active" checked>
+                    <label for="typeActive" class="segment">Active</label>
+                    
+                    <input type="radio" name="intervalType" id="typeRest" value="rest">
+                    <label for="typeRest" class="segment">Rest</label>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="intervalDuration">Duration (Seconds)</label>
+                  <div class="duration-input-wrapper">
+                    <input type="range" id="intervalDurationRange" min="5" max="300" step="5" value="45">
+                    <span id="durationRangeVal" class="slider-badge">45s</span>
+                  </div>
+                </div>
+                
+                <div class="form-group flex-1">
+                  <label for="intervalSound">Alert Acoustic Tone</label>
+                  <select id="intervalSound" class="form-select">
+                    <option value="bowl" selected>Tibetan Singing Bowl</option>
+                    <option value="gong">Soft Temple Gong</option>
+                    <option value="chimes">Zen Wind Chimes</option>
+                    <option value="none">Silence (Speech Cue Only)</option>
+                  </select>
+                </div>
+              </div>
+              
+              <button type="submit" class="btn btn-primary btn-full">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Block to Flow
+              </button>
+            </form>
+          </section>
+
+        </div>
+
+        <!-- Column Right: Active Routine Flow & Global Settings -->
+        <div class="dash-column dash-right">
+          
+          <!-- Core Flow Routine Manager -->
+          <section class="glass-panel main-routine-panel" aria-labelledby="headingActiveFlow">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <svg class="title-icon icon-spin-pulse" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <h2 id="headingActiveFlow">Active Flow Routine</h2>
+              </div>
+              <div class="flow-meta">
+                <span id="totalDurationBadge" class="badge badge-emerald">0:00 Total</span>
+                <span id="totalBlocksBadge" class="badge badge-dark">0 blocks</span>
+              </div>
+            </div>
+            
+            <div class="routine-list-wrapper">
+              <div class="empty-routine-state" id="emptyRoutineState" style="display: none;">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <p>No intervals in this flow yet. Add some above or load a Preset!</p>
+              </div>
+              
+              <ul class="interval-stack-list" id="intervalStackList" role="list">
+                <!-- Stacked list of intervals populated by JS -->
+              </ul>
+            </div>
+            
+            <div class="routine-actions">
+              <button id="clearRoutineBtn" class="btn btn-danger btn-outlined">Clear Flow</button>
+              <button id="startZenBtn" class="btn btn-emerald btn-glow flex-2">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Begin Flow
+              </button>
+            </div>
+          </section>
+
+          <!-- Settings panel -->
+          <section class="glass-panel" aria-labelledby="headingSettings">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <svg class="title-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <h2 id="headingSettings">Yoga Shala Configuration</h2>
+              </div>
+            </div>
+            
+            <div class="settings-grid">
+              
+              <!-- Voice Cues Synthesis -->
+              <div class="settings-block">
+                <h3>Voice Assistance (TTS)</h3>
+                
+                <div class="toggle-row">
+                  <label for="enableVoiceCues">Enable Spoken Cues</label>
+                  <label class="switch">
+                    <input type="checkbox" id="enableVoiceCues" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                
+                <div class="settings-subgroup">
+                  <label for="voiceSelect">Preferred Guide Voice</label>
+                  <select id="voiceSelect" class="form-select form-select-sm">
+                    <!-- Loaded dynamically -->
+                    <option value="">Default System Voice</option>
+                  </select>
+                </div>
+                
+                <div class="settings-subgroup slider-row">
+                  <div class="slider-header">
+                    <label for="voiceRate">Speaking Pace</label>
+                    <span id="voiceRateVal">1.0x</span>
+                  </div>
+                  <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.05" value="1.0">
+                </div>
+              </div>
+              
+              <!-- Hands-Free Controls Speech Recognition -->
+              <div class="settings-block">
+                <h3>Voice Commands (Hands-Free)</h3>
+                
+                <div class="toggle-row">
+                  <div class="toggle-label-with-desc">
+                    <label for="enableVoiceCommands">Continuous Recognition</label>
+                    <span class="sub-text">Allows voice control via commands</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="enableVoiceCommands">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                
+                <div class="command-cheat-sheet">
+                  <h4>Voice Commands Cheat Sheet:</h4>
+                  <ul>
+                    <li><kbd>"pause"</kbd> or <kbd>"stop"</kbd> &mdash; Pauses flow</li>
+                    <li><kbd>"resume"</kbd> or <kbd>"play"</kbd> &mdash; Resumes flow</li>
+                    <li><kbd>"skip"</kbd> or <kbd>"next"</kbd> &mdash; Jumps to next pose</li>
+                    <li><kbd>"previous"</kbd> or <kbd>"back"</kbd> &mdash; Reverts to previous block</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <!-- Therapeutic Sound Tester -->
+              <div class="settings-block full-width">
+                <h3>Acoustic Healing Resonance (Web Audio API)</h3>
+                <p class="sub-text">Offline physical modeling synthesizer. Tap to hear therapeutic bells, gongs, and chimes.</p>
+                <div class="sound-test-buttons">
+                  <button id="testBowlBtn" class="btn btn-sm btn-outlined">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12a4 4 0 0 0 8 0"/></svg>
+                    Tibetan Bowl
+                  </button>
+                  <button id="testGongBtn" class="btn btn-sm btn-outlined">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    Temple Gong
+                  </button>
+                  <button id="testChimesBtn" class="btn btn-sm btn-outlined">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 5h14M8 10h8M10 15h4"/></svg>
+                    Wind Chimes
+                  </button>
+                </div>
+              </div>
+              
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Fullscreen Zen Focus Overlay -->
+  <div id="zenOverlay" class="zen-overlay hidden" role="dialog" aria-modal="true" aria-label="Zen Flow Timer Active">
+    
+    <!-- Fluid background gradient overlay that shifts color based on active/rest status -->
+    <div id="zenAmbientGradient" class="zen-ambient-grad active-state"></div>
+    
+    <!-- Top Row Header -->
+    <div class="zen-top-row">
+      <div class="zen-routine-info">
+        <h2 id="zenRoutineTitle">Active Routine</h2>
+        <div class="zen-flow-indicators">
+          <span id="zenIntervalCounter">Block 1 of 5</span>
+          <span class="zen-dot-separator">&bull;</span>
+          <span id="zenOverallRemaining">10:45 remaining</span>
+        </div>
+      </div>
+      
+      <!-- Microphone indicator in Zen mode (highly visible) -->
+      <div id="zenMicStatus" class="zen-mic-widget mic-disabled">
+        <span class="zen-mic-pulse"></span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+        </svg>
+        <span id="zenMicText">Voice recognition off</span>
+      </div>
+    </div>
+
+    <!-- Center Display: Massive Visual Indicator -->
+    <div class="zen-center-area">
+      <div class="circular-timer-container">
+        <!-- SVG Progress Ring -->
+        <svg class="progress-ring" viewBox="0 0 400 400" width="100%" height="100%">
+          <defs>
+            <!-- Glow effect for the visual ring -->
+            <filter id="ringGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="blur2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            
+            <linearGradient id="ringActiveGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#34d399" />
+            </linearGradient>
+
+            <linearGradient id="ringRestGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#a78bfa" />
+            </linearGradient>
+          </defs>
+          
+          <!-- Background track -->
+          <circle class="progress-ring__track" cx="200" cy="200" r="170" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="12" />
+          
+          <!-- Progress Stroke -->
+          <circle id="progressRingBar" class="progress-ring__bar" cx="200" cy="200" r="170" fill="none" stroke="url(#ringActiveGrad)" stroke-width="14" stroke-dasharray="1068.14" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 200 200)" filter="url(#ringGlow)" />
+        </svg>
+        
+        <!-- Timer digits layered in the center -->
+        <div class="timer-digits-container">
+          <span id="zenBadgeType" class="zen-badge-type state-active">Active</span>
+          <span id="zenTimeDisplay" class="zen-time-display">0:00</span>
+          <span id="zenTimeTotalSeconds" class="zen-time-total" style="display: none;">/ 45s</span>
+        </div>
+      </div>
+      
+      <!-- Big Pose name visible across the room -->
+      <div class="zen-pose-info">
+        <h3 id="zenPoseTitle">Pose Title</h3>
+        <p id="zenNextPoseTitle">Next: Rest (in 45 seconds)</p>
+      </div>
+    </div>
+
+    <!-- Speech recognition floating feedback block -->
+    <div id="voiceCommandAlert" class="voice-alert hidden">
+      <span class="voice-alert-icon">✨</span>
+      <span id="voiceCommandAlertText">Command understood</span>
+    </div>
+
+    <!-- Bottom Controls (Tactile backups) -->
+    <div class="zen-bottom-bar">
+      <button id="zenBackBtn" class="btn btn-round btn-glass" aria-label="Previous Pose">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="19 20 9 12 19 4 19 20"></polygon>
+          <line x1="5" y1="19" x2="5" y2="5"></line>
+        </svg>
+      </button>
+      
+      <button id="zenPlayPauseBtn" class="btn btn-round btn-large btn-emerald btn-glow" aria-label="Pause Flow">
+        <svg id="zenPlayPauseIcon" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" stroke="none">
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        </svg>
+      </button>
+      
+      <button id="zenSkipBtn" class="btn btn-round btn-glass" aria-label="Skip Pose">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <line x1="19" y1="5" x2="19" y2="19"></line>
+        </svg>
+      </button>
+
+      <button id="zenExitBtn" class="btn btn-round btn-danger-flat btn-glass-danger" aria-label="Exit Zen Focus Mode" title="Exit Flow">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
